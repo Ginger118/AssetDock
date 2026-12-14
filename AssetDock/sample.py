@@ -57,6 +57,25 @@ def seed(lib):
                 if not path.exists():
                     path.write_text("\n".join(texts),encoding="utf-8")
             lib.put("trails",True)
+    if not lib.get("revisit-seed"):
+        examples=[
+            ("创作者访谈","WorkBuddy",35,"给外婆录一期口述故事","采访提纲已经写好。下一步，和外婆约个安静的下午，试录十分钟。"),
+            ("选题工作台","Codex",21,"旧照片整理成旅行手账","照片按地点分好了，还没选出扉页要用的三张合照。"),
+            ("知识库同步","Codex",48,"给旧书摘补上页码","导入格式已经定好。下次继续核对两本书的页码，再试着导入第一章。"),
+            ("创作者访谈","Claude Code",18,"给街角的面包店做一次访谈","提纲还需确认店主方便接受采访的时间。"),
+            ("选题工作台","WorkBuddy",62,"周末骑行路线小册","已经记下沿途的补水点。待办：骑一遍河畔路线，记录需要下车的路口。"),
+            ("知识库同步","Codex",27,"把家庭菜谱整理进笔记库","还剩最后一步，把纸上的配料表换算成两人份。")]
+        with lib.db:
+            now=dt.datetime.now().astimezone()
+            for i,(project,source,days,title,text) in enumerate(examples):
+                path=lib.root/"示例原件"/"朝花夕拾"/(title+".txt")
+                path.parent.mkdir(parents=True,exist_ok=True)
+                body=title+"\n"+text
+                if not path.exists():path.write_text(body,encoding="utf8")
+                lib.record(dict(key=f"flower:{i}",title=title,source=source,project=project,kind="对话成果",
+                                path=str(path),at=iso(now-dt.timedelta(days=days)),body=body,
+                                size=len(body.encode()),checksum=digest(body),line=1,thread=f"flower-{i}",clock="示例时间"))
+            lib.put("revisit-seed",True)
     if lib.get("seed"):
         return
     now = dt.datetime.now().astimezone()

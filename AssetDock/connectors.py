@@ -150,7 +150,7 @@ def message_kind(body):
     return "对话成果"
 
 
-def transcript(path, info, source, errors):
+def transcript(path, info, source, errors, activity=None):
     thread, cwd, rows, seen = path.stem, "", [], {}
     broken = 0
     with path.open("rb") as stream:
@@ -175,6 +175,17 @@ def transcript(path, info, source, errors):
                     thread = str(meta.get("id") or meta.get("session_id") or thread)
                     cwd = str(meta.get("cwd") or "")
                     continue
+                if activity is not None:
+                    event_type=e.get("type")
+                    user=e.get("payload") if event_type in ("event_msg","response_item") else e.get("message", e)
+                    if isinstance(user,dict) and (user.get("role")=="user" or user.get("type")=="user_message" or event_type=="user"):
+                        # Only the date of the user turn is needed. Do not index the prompt.
+                        session=str(e.get("sessionId") or e.get("conversation_id") or e.get("thread") or thread)
+                        moment=e.get("timestamp") or e.get("at") or e.get("created_at")
+                        if moment:
+                            key=digest(source+"\0"+session)
+                            activity[key]=max(iso(moment),activity.get(key,""))
+                        continue
                 body, mid, rank = assistant(e)
                 body = re.sub(r"<(system-reminder|think|thinking)>.*?</\1>", "", body, flags=re.S).strip()
                 if not body or body.startswith(("【造物簿】", "<system-reminder>", "<think>", "<thinking>")) or str(e.get("thread","")).startswith("assetdock-"):

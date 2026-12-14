@@ -55,6 +55,8 @@ CREATE TABLE IF NOT EXISTS versions(
  asset TEXT, num INTEGER, at TEXT, clock TEXT, saved TEXT, checksum TEXT, size INTEGER,
  body TEXT, line INTEGER, source TEXT, PRIMARY KEY(asset,num));
 CREATE TABLE IF NOT EXISTS inputs(origin TEXT, path TEXT, stamp TEXT, PRIMARY KEY(origin,path));
+CREATE TABLE IF NOT EXISTS conversation_activity(
+ origin TEXT, path TEXT, conversation TEXT, at TEXT, PRIMARY KEY(origin,path,conversation));
 CREATE TABLE IF NOT EXISTS links(reply TEXT, file TEXT, PRIMARY KEY(reply,file));
 CREATE TABLE IF NOT EXISTS observations(id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY, asset TEXT, num INTEGER, at TEXT, target TEXT, name TEXT);
@@ -132,13 +134,15 @@ class Library:
                     seen.add(name)
                     try:
                         info = path.stat()
-                        if cache.get(name) == stamp(info):
+                        version_stamp=("turns1:" if logs else "")+stamp(info)
+                        if cache.get(name) == version_stamp:
                             continue
                         if offline(info):
                             skipped += 1
                             continue
                         before = len(errors)
-                        items = transcript(path, info, source, errors) if logs else [
+                        activity={}
+                        items = transcript(path, info, source, errors, activity) if logs else [
                             file_item(path, info, source, root.name)]
                         if cancel and cancel.is_set():
                             break
@@ -146,7 +150,11 @@ class Library:
                             count += self.record(row)
                         opened += 1
                         if len(errors) == before:
-                            self.db.execute("INSERT OR REPLACE INTO inputs VALUES(?,?,?)", (origin, name, stamp(info)))
+                            if logs:
+                                self.db.execute("DELETE FROM conversation_activity WHERE origin=? AND path=?",(origin,name))
+                                self.db.executemany("INSERT INTO conversation_activity VALUES(?,?,?,?)",
+                                                    [(origin,name,key,at) for key,at in activity.items()])
+                            self.db.execute("INSERT OR REPLACE INTO inputs VALUES(?,?,?)", (origin, name, version_stamp))
                     except (ValueError, OSError, OverflowError, UnicodeError) as exc:
                         errors.append(f"{path.name} · {type(exc).__name__}")
                 if cancel and cancel.is_set():
@@ -155,6 +163,7 @@ class Library:
                     if not os.path.isfile(path):
                         self.db.execute("UPDATE assets SET missing=1 WHERE path=?", (path,))
                         self.db.execute("DELETE FROM inputs WHERE origin=? AND path=?", (origin, path))
+                        self.db.execute("DELETE FROM conversation_activity WHERE origin=? AND path=?", (origin,path))
         result = dict(at=iso(), count=count, opened=opened, skipped=skipped, errors=errors[:12], failed=len(errors))
         with self.db:
             self.put("last", result)

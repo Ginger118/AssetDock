@@ -71,7 +71,7 @@ def check(exe,expected,initial=False):
         state=post("state")
         assert Path(state["data"])==data and not state["sync"]["enabled"]
         if initial:
-            assert state["demo"] and len(state["items"])==22
+            assert state["demo"] and len(state["items"])==28 and len(state["revisit"]["cards"])==6
             post("roots",demo=True,roots=[dict(path=str(source),source="Codex",logs=False)])
         for _ in range(120):
             state=post("state")

@@ -8,8 +8,8 @@ using System.Security.Cryptography;
 
 [assembly: AssemblyTitle("造物簿 AssetDock")]
 [assembly: AssemblyProduct("AssetDock")]
-[assembly: AssemblyVersion("0.4.0.0")]
-[assembly: AssemblyFileVersion("0.4.0.0")]
+[assembly: AssemblyVersion("0.5.0.0")]
+[assembly: AssemblyFileVersion("0.5.0.0")]
 
 internal static class Entry {
     static string DirectoryForApp() {

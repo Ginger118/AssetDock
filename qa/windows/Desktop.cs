@@ -13,8 +13,8 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("造物簿")]
 [assembly: AssemblyProduct("AssetDock")]
-[assembly: AssemblyVersion("0.4.0.0")]
-[assembly: AssemblyFileVersion("0.4.0.0")]
+[assembly: AssemblyVersion("0.5.0.0")]
+[assembly: AssemblyFileVersion("0.5.0.0")]
 
 sealed class Desktop : Form {
     readonly WebView2 view = new WebView2();
@@ -53,7 +53,7 @@ sealed class Desktop : Form {
                 Directory.CreateDirectory(Data);
                 using(var form=new Desktop()){
                     var timer=new System.Windows.Forms.Timer{Interval=350};
-                    timer.Tick+=(s,e)=>{if(wake.WaitOne(0))form.Restore();};
+                    timer.Tick+=(s,e)=>{if(wake.WaitOne(0))form.Restore(true);};
                     timer.Start();
                     Application.Run(form);
                     timer.Dispose();
@@ -80,8 +80,8 @@ sealed class Desktop : Form {
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         tray.Icon=Icon;
         tray.Text="造物簿 · 正在启动";
-        tray.DoubleClick+=(s,e)=>Restore();
-        display.Click+=(s,e)=>{if(Visible && WindowState!=FormWindowState.Minimized)Hide();else Restore();};
+        tray.DoubleClick+=(s,e)=>Restore(true);
+        display.Click+=(s,e)=>{if(Visible && WindowState!=FormWindowState.Minimized)Hide();else Restore(true);};
         toggle.Enabled=false;
         toggle.Click+=(s,e)=>RunScript("toggle");
         taskbar.Checked=!File.Exists(hiddenTask);
@@ -129,12 +129,13 @@ sealed class Desktop : Form {
         area.Offset(-screen.Bounds.X,-screen.Bounds.Y);
         MaximizedBounds=area;
     }
-    void Restore(){
+    void Restore(bool opening=false){
         if (closing) return;
         Show();
         if(WindowState==FormWindowState.Minimized)WindowState=expanded?FormWindowState.Maximized:FormWindowState.Normal;
         BringToFront();
         Activate();
+        if(opening)RunScript("reopen");
     }
     async void RunScript(string name){
         if(loaded && !closing)await view.CoreWebView2.ExecuteScriptAsync("window.desktopAction('"+name+"')");
@@ -215,6 +216,18 @@ sealed class Desktop : Form {
             var engine=view.CoreWebView2;
             string ok=await engine.ExecuteScriptAsync("!!document.querySelector('#top .caption [data-act=quit]') && !!document.querySelector('.kn.root')");
             if(ok!="true")throw new Exception("未载入主界面");
+            if(!toggle.Enabled){
+                string popup=await engine.ExecuteScriptAsync("!document.querySelector('#flowerPopup').hidden && S.revisit.cards.length===6");
+                if(popup!="true")throw new Exception("朝花夕拾启动提醒未显示");
+                await engine.ExecuteScriptAsync("document.querySelector('#flowerPopup [data-act=flowerToday]').click()");
+                if(await engine.ExecuteScriptAsync("document.querySelectorAll('.flowerCard').length")!="3")
+                    throw new Exception("每日推荐数错误");
+                await engine.ExecuteScriptAsync("document.querySelector('.nav[data-arg=home]').click()");
+                Hide();
+                Restore(true);
+                if(await engine.ExecuteScriptAsync("!document.querySelector('#flowerPopup').hidden")!="true")
+                    throw new Exception("唤回提醒未显示");
+            }
             if(FormBorderStyle!=FormBorderStyle.None)throw new Exception("系统标题栏仍可见");
             await CheckCaption("maximize",FormWindowState.Maximized);
             await CheckCaption("maximize",FormWindowState.Normal);

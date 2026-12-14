@@ -12,11 +12,11 @@ ROOT=Path(__file__).resolve().parents[1]
 APP=ROOT/"AssetDock"
 BUILD=ROOT/"build"
 SCRIPTS=ROOT/"qa/windows"
-VERSION="0.4.0"
+VERSION="0.5.0"
 DIST=ROOT/"release"/VERSION
 CSC=Path(os.environ.get("SystemRoot","C:/Windows"))/"Microsoft.NET/Framework64/v4.0.30319/csc.exe"
 FILES=["使用说明.md","app.py","bridge.py","connectors.py","library.py","sample.py",
-       "index.html","app.js","style.css","logo.svg","knowledge.py","tree.js","tree.css"]
+       "index.html","app.js","style.css","logo.svg","knowledge.py","tree.js","tree.css","revisit.py","revisit.js","revisit.css"]
 
 def sha(p):
     with p.open("rb") as stream:

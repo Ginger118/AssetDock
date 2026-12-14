@@ -12,6 +12,7 @@ from pathlib import Path
 
 import bridge
 import knowledge
+import revisit
 from connectors import SOURCES, linked
 from library import Library, markdown
 from sample import seed
@@ -95,7 +96,7 @@ class Desk:
         waiting=[r["path"] for r in self.real.get("roots",[]) if r.get("wait") and not Path(r["path"]).is_dir()]
         return dict(demo=self.show_demo, configured=self.real.get("configured", False),paused=self.paused,
                     picks=self.lib.get("picks",[]), waiting=waiting,
-                    items=items, last=self.real.get("last"), sources=sources,
+                    items=items, revisit=revisit.daily(self.lib,items), last=self.real.get("last"), sources=sources,
                     roots=self.real.get("roots", []), suggestions=suggestions(), sync=sync, data=str(self.data),
                     syncError=self.sync_error, scanError=self.scan_error, scanning=self.scanning,
                     change=self.change, sent=self.real.db.execute("SELECT COUNT(*) FROM outbox").fetchone()[0])
@@ -169,11 +170,15 @@ class Desk:
             return browse()
         with self.lock:
             if op == "ping":
-                return dict(change=self.change, scanning=self.scanning, demo=self.show_demo)
+                return dict(change=self.change, scanning=self.scanning, demo=self.show_demo, date=revisit.day().isoformat())
             if op == "state":
                 return self.state()
             if req.get("demo") != self.show_demo:
                 raise ValueError("资料库已切换，请刷新页面")
+            if op=="revisit":
+                revisit.change(self.lib,knowledge.annotate(self.lib,self.lib.items()),req)
+                self.change+=1
+                return self.state()
             if op=="manifest":
                 return knowledge.manifest(self.lib, req["code"])
             if op=="move":
@@ -242,7 +247,8 @@ class Desk:
             return self.state()
 
 
-STATIC = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+STATIC = {"/revisit.js": ("revisit.js","text/javascript"), "/revisit.css": ("revisit.css","text/css"),
+          "/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/tree.js": ("tree.js","text/javascript"), "/tree.css": ("tree.css","text/css"),
           "/style.css": ("style.css", "text/css"), "/logo.svg": ("logo.svg", "image/svg+xml")}
 

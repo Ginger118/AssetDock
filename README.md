@@ -2,7 +2,7 @@
 
 **把散在 AI 对话和文件夹里的成果，整理成一棵可以展开的知识树。**
 
-[下载 Windows 便携 EXE](https://github.com/Ginger118/AssetDock/releases/latest/download/AssetDock-Portable.exe)　·　[下载安装版 EXE](https://github.com/Ginger118/AssetDock/releases/latest/download/AssetDock-Setup.exe)　·　[下载 0.4.0 ZIP](https://github.com/Ginger118/AssetDock/releases/download/v0.4.0/AssetDock-0.4.0-Windows-x64.zip)　·　[查看校验值](https://github.com/Ginger118/AssetDock/releases/download/v0.4.0/SHA256SUMS.txt)
+[下载 Windows 便携 EXE](https://github.com/Ginger118/AssetDock/releases/latest/download/AssetDock-Portable.exe)　·　[下载安装版 EXE](https://github.com/Ginger118/AssetDock/releases/latest/download/AssetDock-Setup.exe)　·　[下载 0.5.0 ZIP](https://github.com/Ginger118/AssetDock/releases/download/v0.5.0/AssetDock-0.5.0-Windows-x64.zip)　·　[查看校验值](https://github.com/Ginger118/AssetDock/releases/download/v0.5.0/SHA256SUMS.txt)
 
 ![一棵从蓝色文件夹中生长出来的树，枝头挂着笔记、代码和文档](docs/images/knowledge-tree.png)
 
@@ -16,9 +16,26 @@
 | --- | --- | --- |
 | 想先看一眼 | [便携 EXE](https://github.com/Ginger118/AssetDock/releases/latest/download/AssetDock-Portable.exe) | 双击打开，首次启动会缓存程序 |
 | 准备天天用 | [安装版 EXE](https://github.com/Ginger118/AssetDock/releases/latest/download/AssetDock-Setup.exe) | 按向导安装，需要桌面图标就勾选桌面快捷方式 |
-| 想自己选存放目录 | [完整 ZIP](https://github.com/Ginger118/AssetDock/releases/download/v0.4.0/AssetDock-0.4.0-Windows-x64.zip) | 全部解压，进入 AssetDock 文件夹，双击 AssetDock.exe |
+| 想自己选存放目录 | [完整 ZIP](https://github.com/Ginger118/AssetDock/releases/download/v0.5.0/AssetDock-0.5.0-Windows-x64.zip) | 全部解压，进入 AssetDock 文件夹，双击 AssetDock.exe |
 
-适用 Windows 10 / 11 x64。使用独立桌面窗口，需要系统有 Microsoft Edge WebView2 运行时及 .NET Framework 4.6.2 或更新版本。无需安装 Python。当前文件未做代码签名，下载后可在[发布页](https://github.com/Ginger118/AssetDock/releases/tag/v0.4.0)核对 SHA-256。GitHub 自动生成的 Source code 压缩包供开发者使用。
+适用 Windows 10 / 11 x64。使用独立桌面窗口，需要系统有 Microsoft Edge WebView2 运行时及 .NET Framework 4.6.2 或更新版本。无需安装 Python。当前文件未做代码签名，下载后可在[发布页](https://github.com/Ginger118/AssetDock/releases/tag/v0.5.0)核对 SHA-256。GitHub 自动生成的 Source code 压缩包供开发者使用。
+
+## 朝花夕拾 · 从上次停下的地方接着聊
+
+一个月前，你在回家的路上想给外婆录一期口述故事。回去后请 AI 拟了采访提纲，记下「和外婆约个下午，试录十分钟」。文档进了笔记库，录音的事却一直没顾上。
+
+再打开造物簿，右上角的小卡片会提醒你，上次是哪一天、在哪个工具里聊到了这里。
+
+![朝花夕拾里的三条虚构待办，含骑行路线、书摘和家庭口述故事](docs/images/flowers.png)
+
+1. **看今天的几条。** 默认从至少 14 天没推进、最后回复里有明确待办的对话中选 3 条。点「提醒设置」可改成每天 1 到 5 条，或关闭启动弹窗。点「查看更多」继续翻。
+2. **找回原对话。** 点「接着聊」，复制一个来自原文的搜索词，比如「给外婆录一期口述故事」。去卡片标注的平台搜索，用日期确认。也能在造物簿点「查看原文」回到本机记录。
+3. **把事情往前推一步。** 编辑并复制续聊内容，贴回原会话。比如“今天只有十分钟，帮我从上次的提纲里挑出适合开场的两个问题。”消息由你亲自发送。
+4. **忙的时候留到明天。** 可以选「明天再说」「一周后提醒」或「已完成」。在「稍后与已完成」里可以恢复，原始记录保留。
+
+![编辑续聊内容并复制搜索词](docs/images/continue.png)
+
+朝花夕拾在本机识别待办、没打勾的清单和后续约定。它会考虑之后的提问及关联文件更新，也能识别已经采集的部分 KnowledgeSync 归档。它只看已有资料，不主动访问云端。没有明确待办时不会凑数，仍可手动「翻看旧对话」。规则可能漏判或误判。分享屏幕前可关闭弹窗，避免展示私人标题。
 
 ## 用示例库走一遍
 
